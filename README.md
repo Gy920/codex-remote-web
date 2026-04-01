@@ -1,5 +1,13 @@
 # Codex Remote Web
 
+AI-friendly docs for coding agents:
+- source file: `llm-api-docs.txt`
+- raw GitHub URL: `https://raw.githubusercontent.com/Gy920/codex-remote-web/main/llm-api-docs.txt`
+- if you only give Codex, Claude Code, or another coding agent one file, give it `llm-api-docs.txt`
+- that file is a plain-text repo guide covering architecture, protocol boundaries, key files, env vars, and safe extension points
+
+![Mobile preview](docs/mobile-preview.png)
+
 Standalone browser client for the Codex remote relay API.
 
 ## What is in this repo

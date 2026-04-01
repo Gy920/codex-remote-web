@@ -1,0 +1,254 @@
+# Codex Remote Web - AI Integration Notes
+# Repository: https://github.com/Gy920/codex-remote-web
+# Raw file: https://raw.githubusercontent.com/Gy920/codex-remote-web/main/llm-api-docs.txt
+# Purpose: send this file directly to Codex, Claude Code, or other coding agents so they can understand and extend this project.
+
+---
+
+## Project Summary
+
+Codex Remote Web is a standalone browser client for a Codex-style remote coding workflow.
+It is a static web app that talks to an external relay/control-plane over HTTP + SSE.
+This repository does NOT include the desktop bridge, relay agent, or control-plane implementation.
+
+Main user flows:
+- preview the UI locally without a live backend (`?preview=1`)
+- restore or create a mobile identity
+- connect to a paired remote desktop device
+- create/open threads
+- stream assistant output over SSE
+- send `turn/start` and `turn/interrupt`
+- manage thread-level git/worktree actions such as branch, commit, fork, archive, and handoff
+
+---
+
+## Tech Shape
+
+Runtime shape:
+- static frontend: `index.html`, `styles.css`, `app.js`
+- browser host shim: `codex-host.js`
+- local static dev server: `serve.mjs`
+- optional Vercel deployment: `vercel.json`, `api/healthz.js`
+
+This is intentionally a low-dependency repo.
+There is no framework build step. The main app logic lives in one large file: `app.js`.
+
+---
+
+## Important Files
+
+- `app.js`
+  Main client state machine, transcript rendering, settings, device/session flows, request sending, SSE handling, preview data, git/worktree UI, and composer behavior.
+
+- `codex-host.js`
+  Browser-host compatibility layer used by the app shell.
+
+- `index.html`
+  Static shell, panels, sidebars, transcript container, composer, settings UI.
+
+- `styles.css`
+  Full visual system, desktop/mobile responsive layout, transcript styling, settings layout.
+
+- `serve.mjs`
+  Minimal static file server for local development.
+
+- `docs/protocol.md`
+  Short protocol summary for the relay/control-plane contract.
+
+- `docs/debugging.md`
+  Practical debugging and real-chain validation notes.
+
+- `scripts/eval/run_remote_web_ui_eval.sh`
+  Creates deterministic UI eval prompts and workspace fixtures.
+
+- `scripts/eval/public_ui_baseline.py`
+  Captures preview + real baseline artifacts for comparison.
+
+- `scripts/smoke/public_git_smoke.py`
+  Runs public git/worktree smoke tests when the required env vars are provided.
+
+---
+
+## How the Web App Talks to the Backend
+
+The browser talks to an existing relay/control-plane over HTTP + SSE.
+Do not replace this with custom imports from server code. Preserve the protocol boundary.
+
+Browser-facing endpoints used by the web client:
+
+1. `GET /api/mobile/me`
+   Returns current identity, paired devices, and active sessions.
+
+2. `POST /api/mobile/sessions`
+   Creates a routed remote session for a selected paired desktop device.
+
+3. `GET /api/mobile/sessions/:id/events`
+   Opens the remote session SSE stream.
+
+4. `POST /api/mobile/sessions/:id/request`
+   Sends request envelopes to the remote session.
+
+Typical RPC methods used inside those requests:
+- `thread/list`
+- `thread/read`
+- `thread/resume`
+- `thread/start`
+- `turn/start`
+- `turn/interrupt`
+- `thread/fork`
+- `thread/archive`
+- `thread/unarchive`
+
+Important rule:
+- keep HTTP + SSE shapes compatible
+- do not make the web repo depend on server internals
+- selected thread correctness and transcript stability matter more than cosmetic refactors
+
+---
+
+## Local Run
+
+Start local static server:
+
+```bash
+npm run dev
+```
+
+Default URL:
+
+```text
+http://127.0.0.1:9312
+```
+
+Preview-only mode:
+
+```text
+http://127.0.0.1:9312/?preview=1
+```
+
+Expose on LAN:
+
+```bash
+CODEX_REMOTE_WEB_HOST=0.0.0.0 npm run dev
+```
+
+Basic validation:
+
+```bash
+npm run check
+npm run eval:prepare
+```
+
+---
+
+## Deployment
+
+Vercel preview deploy:
+
+```bash
+npm run deploy:preview
+```
+
+Vercel production deploy:
+
+```bash
+npm run deploy:prod
+```
+
+First-time Vercel setup:
+
+```bash
+npx vercel login
+npx vercel link
+```
+
+---
+
+## Runtime Configuration
+
+Important environment variables used by tooling and deploy/debug flows:
+
+- `CODEX_REMOTE_WEB_HOST`
+- `CODEX_REMOTE_WEB_PORT`
+- `CODEX_REMOTE_PUBLIC_WEB_URL`
+- `CODEX_REMOTE_PUBLIC_CONTROL_URL`
+- `CODEX_REMOTE_PUBLIC_MOBILE_TOKEN`
+- `CODEX_REMOTE_PUBLIC_DEVICE_ID`
+- `CODEX_REMOTE_PUBLIC_HOST` (optional SSH host for public deploy checks)
+
+Do not commit real token or device values.
+Always use placeholders or environment variables.
+
+---
+
+## What AI Coding Agents Should Optimize For
+
+When editing this repo:
+- keep transcript rendering stable
+- preserve current HTTP + SSE client contract
+- prefer additive UI changes over broad rewrites
+- treat `app.js` as a hotspot file
+- avoid introducing a heavy framework unless there is a clear migration plan
+- verify both preview mode and at least one real-chain path for connectivity-sensitive changes
+
+High-risk change areas:
+- send/receive flows
+- SSE reconnect handling
+- transcript merge logic
+- selected thread refresh behavior
+- mobile layout regressions
+- git/worktree action wiring
+
+---
+
+## Typical Agent Tasks
+
+Examples of good requests to give Codex / Claude Code:
+
+- "Make the mobile composer match the desktop spacing without breaking preview mode."
+- "Fix thread/read refresh so optimistic user messages are not overwritten by older snapshots."
+- "Add a visible error banner when API responses fail."
+- "Implement a new Vercel deployment check and document the workflow."
+- "Improve the thread actions menu and verify it in preview mode at 390x844."
+
+For connectivity-sensitive work, ask the agent to verify:
+- preview mode
+- real relay session restore or connect
+- one representative request such as `thread/list` or `turn/start`
+
+---
+
+## Common Gotchas
+
+- `app.js` is large and stateful; avoid mixing unrelated changes in one patch.
+- Preview mode is useful for layout only; it does not prove real session correctness.
+- Real-chain regressions often come from refresh/reconcile logic, not just CSS or DOM.
+- Public smoke scripts require explicit env vars and should never carry real secrets in git.
+- Generated outputs belong under `output/` and should stay ignored.
+
+---
+
+## Suggested First Read For New Agents
+
+1. `README.md`
+2. `docs/protocol.md`
+3. `docs/debugging.md`
+4. `app.js`
+5. `index.html`
+6. `styles.css`
+
+After that, choose one lane:
+- UI/layout work -> preview mode first
+- send/SSE/session work -> protocol + real-chain validation first
+- deploy work -> `docs/deploy.md` + `vercel.json`
+
+---
+
+## Success Criteria For AI Changes
+
+A change is in good shape when:
+- `npm run check` passes
+- preview mode still renders
+- the changed flow is verified locally
+- connectivity-sensitive changes are checked against a real relay/control-plane path
+- no real secrets are added to the repo
