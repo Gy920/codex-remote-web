@@ -4,7 +4,12 @@
   "scripts": {
     "dev": "node serve.mjs",
     "start": "node serve.mjs",
-    "check": "node --check app.js && node --check codex-host.js && node --check serve.mjs && node --check api/healthz.js",
+    "control": "node remote/relay-control-plane.mjs",
+    "bridge": "node remote/desktop-bridge.mjs",
+    "agent": "node remote/bridge-relay-agent.mjs",
+    "stack": "node remote/start-stack.mjs",
+    "pairing:refresh": "node remote/refresh-pairing.mjs",
+    "check": "node --check app.js && node --check codex-host.js && node --check serve.mjs && node --check api/healthz.js && node --check remote/relay-control-plane.mjs && node --check remote/desktop-bridge.mjs && node --check remote/bridge-relay-agent.mjs && node --check remote/start-stack.mjs && node --check remote/refresh-pairing.mjs",
     "eval:prepare": "bash scripts/eval/run_remote_web_ui_eval.sh --prepare-only",
     "baseline:public": "python3 scripts/eval/public_ui_baseline.py",
     "baseline:compare": "python3 scripts/eval/compare_public_ui_baseline.py --latest",

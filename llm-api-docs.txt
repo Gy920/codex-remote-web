@@ -7,14 +7,30 @@
 
 ## Project Summary
 
-Codex Remote Web is a standalone browser client for a Codex-style remote coding workflow.
-It is a static web app that talks to an external relay/control-plane over HTTP + SSE.
-This repository does NOT include the desktop bridge, relay agent, or control-plane implementation.
+Codex Remote Web is the full remote stack repository for a Codex-style remote coding workflow.
+It contains both:
+- the browser client
+- the remote runtime pieces that make the browser client work
+
+What is in this repo:
+- web UI at the repo root
+- relay/control-plane under `remote/`
+- desktop bridge under `remote/`
+- desktop relay agent under `remote/`
+- local stack launcher, deploy scripts, eval scripts, and docs
+
+What is NOT in this repo:
+- Linux desktop packaging
+- Codex DMG-to-Linux conversion
+- desktop patch-bundle maintenance
+
+Those desktop packaging responsibilities stay in the separate desktop repository.
 
 Main user flows:
 - preview the UI locally without a live backend (`?preview=1`)
+- run a local full remote stack with one command
+- pair a desktop device through the relay/control-plane
 - restore or create a mobile identity
-- connect to a paired remote desktop device
 - create/open threads
 - stream assistant output over SSE
 - send `turn/start` and `turn/interrupt`
@@ -24,18 +40,35 @@ Main user flows:
 
 ## Tech Shape
 
-Runtime shape:
-- static frontend: `index.html`, `styles.css`, `app.js`
-- browser host shim: `codex-host.js`
-- local static dev server: `serve.mjs`
-- optional Vercel deployment: `vercel.json`, `api/healthz.js`
+Frontend shape:
+- `index.html`, `styles.css`, `app.js`
+- `codex-host.js`
+- local web server: `serve.mjs`
+
+Backend/runtime shape:
+- `remote/relay-control-plane.mjs`
+- `remote/desktop-bridge.mjs`
+- `remote/bridge-relay-agent.mjs`
+- `remote/start-stack.mjs`
+- `remote/public-desktop.sh`
+- `remote/refresh-pairing.mjs`
+
+Tooling/docs:
+- `docs/`
+- `scripts/eval/`
+- `scripts/smoke/`
+- `scripts/deploy/`
+- `.codex/`
 
 This is intentionally a low-dependency repo.
-There is no framework build step. The main app logic lives in one large file: `app.js`.
+There is no frontend framework build step. The main browser logic lives in one large file: `app.js`.
+The backend pieces are plain Node scripts.
 
 ---
 
 ## Important Files
+
+### Frontend
 
 - `app.js`
   Main client state machine, transcript rendering, settings, device/session flows, request sending, SSE handling, preview data, git/worktree UI, and composer behavior.
@@ -52,8 +85,36 @@ There is no framework build step. The main app logic lives in one large file: `a
 - `serve.mjs`
   Minimal static file server for local development.
 
+### Remote backend/runtime
+
+- `remote/relay-control-plane.mjs`
+  Browser-facing relay/control-plane. Handles pairing, mobile identity, routed sessions, SSE fanout, desktop-agent WebSocket upgrades, and optional Feishu notifications.
+
+- `remote/desktop-bridge.mjs`
+  Local bridge around `codex app-server`. Exposes authenticated HTTP + SSE endpoints to the desktop relay agent.
+
+- `remote/bridge-relay-agent.mjs`
+  Desktop-side worker that connects outbound to the control-plane and binds relay sessions to local bridge sessions.
+
+- `remote/start-stack.mjs`
+  Starts control-plane, local bridge, desktop relay agent, and the root web client together.
+
+- `remote/public-desktop.sh`
+  Helper for running the desktop-side bridge and relay agent in the background.
+
+- `remote/refresh-pairing.mjs`
+  Refreshes a saved device's pairing code.
+
+### Docs and verification
+
+- `README.md`
+  Human-facing repo overview.
+
+- `remote/README.md`
+  Runtime/back-end runbook.
+
 - `docs/protocol.md`
-  Short protocol summary for the relay/control-plane contract.
+  Short protocol summary for the browser-facing contract.
 
 - `docs/debugging.md`
   Practical debugging and real-chain validation notes.
@@ -69,10 +130,29 @@ There is no framework build step. The main app logic lives in one large file: `a
 
 ---
 
-## How the Web App Talks to the Backend
+## Runtime Architecture
 
-The browser talks to an existing relay/control-plane over HTTP + SSE.
-Do not replace this with custom imports from server code. Preserve the protocol boundary.
+There are two backend runtime sides even though they live in the same repo.
+
+1. Public/server side
+- `remote/relay-control-plane.mjs`
+- deployed web frontend
+
+2. Desktop/local side
+- `remote/desktop-bridge.mjs`
+- `remote/bridge-relay-agent.mjs`
+- local `codex app-server`
+
+Important consequence:
+- the repo contains frontend and backend code
+- but the bridge and relay agent still run on the desktop machine, not on the public web host
+
+---
+
+## Browser-Facing Contract
+
+The browser talks to the relay/control-plane over HTTP + SSE.
+Do not replace this with direct imports from server internals. Preserve the protocol boundary.
 
 Browser-facing endpoints used by the web client:
 
@@ -88,6 +168,10 @@ Browser-facing endpoints used by the web client:
 4. `POST /api/mobile/sessions/:id/request`
    Sends request envelopes to the remote session.
 
+Desktop-agent and bridge flow:
+- mobile request -> control-plane -> desktop relay agent -> local bridge
+- local bridge event -> desktop relay agent -> control-plane -> mobile client
+
 Typical RPC methods used inside those requests:
 - `thread/list`
 - `thread/read`
@@ -101,35 +185,44 @@ Typical RPC methods used inside those requests:
 
 Important rule:
 - keep HTTP + SSE shapes compatible
-- do not make the web repo depend on server internals
+- do not make the web client depend on server internals
 - selected thread correctness and transcript stability matter more than cosmetic refactors
 
 ---
 
 ## Local Run
 
-Start local static server:
+### Web preview only
 
 ```bash
 npm run dev
 ```
 
-Default URL:
-
-```text
-http://127.0.0.1:9312
-```
-
-Preview-only mode:
+Open:
 
 ```text
 http://127.0.0.1:9312/?preview=1
 ```
 
-Expose on LAN:
+### Local full stack
 
 ```bash
-CODEX_REMOTE_WEB_HOST=0.0.0.0 npm run dev
+npm run stack
+```
+
+That launches:
+- control-plane on port `9250`
+- desktop bridge on port `9240`
+- web client on port `9312`
+- desktop relay agent using saved state in `remote/.state/`
+
+### Individual pieces
+
+```bash
+npm run control
+npm run bridge
+npm run agent
+npm run pairing:refresh
 ```
 
 Basic validation:
@@ -143,41 +236,62 @@ npm run eval:prepare
 
 ## Deployment
 
-Vercel preview deploy:
+Web deployment:
 
 ```bash
 npm run deploy:preview
-```
-
-Vercel production deploy:
-
-```bash
 npm run deploy:prod
 ```
 
-First-time Vercel setup:
-
-```bash
-npx vercel login
-npx vercel link
-```
+Desktop-side deployment:
+- `remote/public-desktop.sh` is the helper for running the desktop-side bridge + relay agent in the background
+- the bridge stays local to the desktop machine
+- the control-plane can run on a public machine
 
 ---
 
 ## Runtime Configuration
 
-Important environment variables used by tooling and deploy/debug flows:
-
+Common web-facing variables:
 - `CODEX_REMOTE_WEB_HOST`
 - `CODEX_REMOTE_WEB_PORT`
 - `CODEX_REMOTE_PUBLIC_WEB_URL`
 - `CODEX_REMOTE_PUBLIC_CONTROL_URL`
 - `CODEX_REMOTE_PUBLIC_MOBILE_TOKEN`
 - `CODEX_REMOTE_PUBLIC_DEVICE_ID`
-- `CODEX_REMOTE_PUBLIC_HOST` (optional SSH host for public deploy checks)
 
-Do not commit real token or device values.
-Always use placeholders or environment variables.
+Control-plane variables:
+- `CODEX_REMOTE_CONTROL_HOST`
+- `CODEX_REMOTE_CONTROL_PORT`
+- `CODEX_REMOTE_CONTROL_URL`
+- `CODEX_REMOTE_CONTROL_STATE`
+- `CODEX_REMOTE_PAIRING_TTL_MS`
+- `CODEX_REMOTE_FIXED_PAIRING_CODE`
+- `CODEX_REMOTE_REQUEST_TTL_MS`
+- `CODEX_REMOTE_SESSION_IDLE_TTL_MS`
+
+Bridge variables:
+- `CODEX_REMOTE_BRIDGE_HOST`
+- `CODEX_REMOTE_BRIDGE_PORT`
+- `CODEX_REMOTE_BEARER_TOKEN`
+- `CODEX_REMOTE_APP_SERVER_URL`
+- `CODEX_REMOTE_AUTOSTART_APP_SERVER`
+
+Desktop agent variables:
+- `CODEX_REMOTE_CONTROL_WS_URL`
+- `CODEX_REMOTE_LOCAL_BRIDGE_URL`
+- `CODEX_REMOTE_DEVICE_NAME`
+- `CODEX_REMOTE_AGENT_STATE`
+
+Optional notifications:
+- `CODEX_REMOTE_FEISHU_WEBHOOK_URL`
+- `CODEX_REMOTE_FEISHU_WEBHOOK_SECRET`
+- `CODEX_REMOTE_FEISHU_WEB_OPEN_URL`
+- `CODEX_REMOTE_FEISHU_NOTIFY_ON_TURN_COMPLETED`
+- `CODEX_REMOTE_FEISHU_DEBUG_DRY_RUN`
+
+Do not commit real tokens, device ids, or webhook secrets.
+Always use placeholders or env vars.
 
 ---
 
@@ -185,10 +299,11 @@ Always use placeholders or environment variables.
 
 When editing this repo:
 - keep transcript rendering stable
-- preserve current HTTP + SSE client contract
-- prefer additive UI changes over broad rewrites
-- treat `app.js` as a hotspot file
-- avoid introducing a heavy framework unless there is a clear migration plan
+- preserve the current HTTP + SSE client contract
+- keep relay/control-plane compatibility stable for the browser
+- keep desktop bridge behavior compatible with the existing app-server flow
+- prefer additive changes over broad rewrites
+- treat `app.js`, `remote/relay-control-plane.mjs`, and `remote/desktop-bridge.mjs` as hotspot files
 - verify both preview mode and at least one real-chain path for connectivity-sensitive changes
 
 High-risk change areas:
@@ -196,6 +311,9 @@ High-risk change areas:
 - SSE reconnect handling
 - transcript merge logic
 - selected thread refresh behavior
+- pairing and session restore
+- relay request routing
+- bridge request/response/event forwarding
 - mobile layout regressions
 - git/worktree action wiring
 
@@ -208,39 +326,42 @@ Examples of good requests to give Codex / Claude Code:
 - "Make the mobile composer match the desktop spacing without breaking preview mode."
 - "Fix thread/read refresh so optimistic user messages are not overwritten by older snapshots."
 - "Add a visible error banner when API responses fail."
-- "Implement a new Vercel deployment check and document the workflow."
+- "Move the relay/control-plane into a separate deployment script and update the docs."
 - "Improve the thread actions menu and verify it in preview mode at 390x844."
+- "Trace why desktop relay requests are timing out between control-plane and bridge."
 
 For connectivity-sensitive work, ask the agent to verify:
 - preview mode
-- real relay session restore or connect
+- control-plane health
+- one real relay session restore or create
 - one representative request such as `thread/list` or `turn/start`
 
 ---
 
 ## Common Gotchas
 
-- `app.js` is large and stateful; avoid mixing unrelated changes in one patch.
-- Preview mode is useful for layout only; it does not prove real session correctness.
-- Real-chain regressions often come from refresh/reconcile logic, not just CSS or DOM.
+- `app.js` is large and stateful; avoid mixing unrelated browser changes in one patch.
+- Preview mode is useful for layout only; it does not prove real relay or bridge correctness.
+- Real-chain regressions often come from refresh/reconcile logic or relay routing, not just CSS or DOM.
+- The bridge and relay agent are desktop-side services even though their code lives in this repo.
 - Public smoke scripts require explicit env vars and should never carry real secrets in git.
 - Generated outputs belong under `output/` and should stay ignored.
+- Runtime state is stored under `remote/.state/` and should stay ignored.
 
 ---
 
 ## Suggested First Read For New Agents
 
 1. `README.md`
-2. `docs/protocol.md`
-3. `docs/debugging.md`
-4. `app.js`
-5. `index.html`
-6. `styles.css`
-
-After that, choose one lane:
-- UI/layout work -> preview mode first
-- send/SSE/session work -> protocol + real-chain validation first
-- deploy work -> `docs/deploy.md` + `vercel.json`
+2. `llm-api-docs.txt`
+3. `remote/README.md`
+4. `docs/protocol.md`
+5. `docs/debugging.md`
+6. the specific hotspot file for the task:
+   - `app.js`
+   - `remote/relay-control-plane.mjs`
+   - `remote/desktop-bridge.mjs`
+   - `remote/bridge-relay-agent.mjs`
 
 ---
 
@@ -248,7 +369,8 @@ After that, choose one lane:
 
 A change is in good shape when:
 - `npm run check` passes
-- preview mode still renders
+- preview mode still renders for UI-facing edits
 - the changed flow is verified locally
-- connectivity-sensitive changes are checked against a real relay/control-plane path
+- connectivity-sensitive changes are checked against a real relay/control-plane path when feasible
 - no real secrets are added to the repo
+- docs stay aligned with the standalone full-stack repo structure

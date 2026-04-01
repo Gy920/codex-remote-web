@@ -12,77 +12,108 @@ AI-friendly docs for coding agents:
   <img src="docs/mobile-preview-permission.jpg" alt="Mobile thread actions preview" width="31%" />
 </p>
 
-Standalone browser client for the Codex remote relay API.
+Codex Remote Web is now the full remote stack repo:
+- browser client at the repo root
+- relay/control-plane, desktop bridge, and desktop relay agent under `remote/`
+- preview/deploy/eval tooling under `scripts/` and `docs/`
 
-## What is in this repo
+This repo does not include Linux desktop packaging or patch-bundle work. That stays in the separate desktop-focused repository.
 
-- the static remote web client (`app.js`, `index.html`, `styles.css`)
-- the lightweight local static server (`serve.mjs`)
-- protocol and setup docs for pointing the web UI at an existing relay/control-plane
+## Repository layout
 
-This repo does not include the desktop bridge, relay agent, or control-plane server implementation. It talks to those services over the existing HTTP + SSE protocol.
+- web client: `app.js`, `index.html`, `styles.css`, `codex-host.js`, `serve.mjs`
+- remote backend/runtime: `remote/relay-control-plane.mjs`, `remote/desktop-bridge.mjs`, `remote/bridge-relay-agent.mjs`, `remote/start-stack.mjs`
+- docs and handoff: `README.md`, `llm-api-docs.txt`, `docs/protocol.md`, `docs/debugging.md`, `docs/deploy.md`
+- eval/smoke/deploy scripts: `scripts/eval/*`, `scripts/smoke/*`, `scripts/deploy/*`
+- Codex repo guidance: `.codex/*`
 
-## Run locally
+## Quick start
+
+Create a local env file:
 
 ```bash
 cp .env.example .env
-node serve.mjs
 ```
 
-Then open:
+### Web preview only
 
-```text
-http://127.0.0.1:9312
+```bash
+npm run dev
 ```
 
-Preview-only mode:
+Open:
 
 ```text
 http://127.0.0.1:9312/?preview=1
 ```
 
-To expose on LAN:
+### Local full remote stack
 
 ```bash
-CODEX_REMOTE_WEB_HOST=0.0.0.0 node serve.mjs
+npm run stack
 ```
+
+That starts:
+- control-plane on `http://127.0.0.1:9250`
+- desktop bridge on `http://127.0.0.1:9240`
+- web client on `http://127.0.0.1:9312`
+- desktop relay agent pointing at the local control-plane
+
+Important: the bridge still expects a local Codex desktop login and access to `codex app-server`.
+
+## Useful scripts
+
+- `npm run dev` start the standalone web client
+- `npm run control` start only the relay/control-plane
+- `npm run bridge` start only the local desktop bridge
+- `npm run agent` start only the desktop relay agent
+- `npm run stack` start the local full stack
+- `npm run pairing:refresh` refresh the current pairing code using saved desktop-agent credentials
+- `npm run check` syntax-check the web client and local server
+- `npm run eval:prepare` prepare deterministic UI eval fixtures
+- `npm run deploy:preview` deploy the web frontend to Vercel preview
+- `npm run deploy:prod` deploy the web frontend to Vercel production
 
 ## Environment
 
-- `CODEX_REMOTE_WEB_HOST`: static host, default `127.0.0.1`
-- `CODEX_REMOTE_WEB_PORT`: static port, default `9312`
-- `CODEX_REMOTE_PUBLIC_WEB_URL`: optional public web URL for smoke tooling/docs
-- `CODEX_REMOTE_PUBLIC_CONTROL_URL`: relay/control-plane base URL
-- `CODEX_REMOTE_PUBLIC_MOBILE_TOKEN`: optional smoke token; never commit a real value
-- `CODEX_REMOTE_PUBLIC_DEVICE_ID`: optional smoke device id; never commit a real value
+Web-facing:
+- `CODEX_REMOTE_WEB_HOST`
+- `CODEX_REMOTE_WEB_PORT`
+- `CODEX_REMOTE_PUBLIC_WEB_URL`
+- `CODEX_REMOTE_PUBLIC_CONTROL_URL`
+- `CODEX_REMOTE_PUBLIC_MOBILE_TOKEN`
+- `CODEX_REMOTE_PUBLIC_DEVICE_ID`
 
-## Tooling
+Remote stack:
+- `CODEX_REMOTE_CONTROL_HOST`
+- `CODEX_REMOTE_CONTROL_PORT`
+- `CODEX_REMOTE_CONTROL_URL`
+- `CODEX_REMOTE_BRIDGE_HOST`
+- `CODEX_REMOTE_BRIDGE_PORT`
+- `CODEX_REMOTE_BEARER_TOKEN`
+- `CODEX_REMOTE_APP_SERVER_URL`
+- `CODEX_REMOTE_AUTOSTART_APP_SERVER`
+- `CODEX_REMOTE_FIXED_PAIRING_CODE`
+- `CODEX_REMOTE_AGENT_STATE`
 
-- `npm run deploy:preview` creates a Vercel preview deployment
-- `npm run deploy:prod` deploys the current repo to Vercel production
+Optional notifications:
+- `CODEX_REMOTE_FEISHU_WEBHOOK_URL`
+- `CODEX_REMOTE_FEISHU_WEBHOOK_SECRET`
+- `CODEX_REMOTE_FEISHU_WEB_OPEN_URL`
 
-- `npm run check` validates the static web sources
-- `scripts/eval/run_remote_web_ui_eval.sh --prepare-only` prepares a deterministic UI eval workspace
-- `python3 scripts/eval/public_ui_baseline.py` captures preview + real public baseline artifacts
-- `python3 scripts/eval/compare_public_ui_baseline.py --latest` compares the latest two baseline runs
-- `python3 scripts/smoke/public_git_smoke.py --mode basic` runs the public git/worktree smoke when the required env vars are set
+Never commit real tokens, device ids, or webhook secrets.
 
-## Current scope
+## Backend notes
 
-This first split keeps the web UI independent, but leaves these pieces in the original monorepo for now:
+The repo backend is split across two runtime environments:
+- server/public side: `remote/relay-control-plane.mjs`
+- desktop/local side: `remote/desktop-bridge.mjs` and `remote/bridge-relay-agent.mjs`
 
-- desktop bridge
-- relay/control-plane
-- desktop relay agent
-- Linux desktop packaging and patch bundle
+So this repo contains both frontend and backend code, but the desktop-side pieces still run on the user's desktop machine rather than on the public web host.
 
-## Next split steps
+## More docs
 
-1. move web-only smoke/eval scripts into this repo
-2. add protocol fixtures and a dedicated `docs/protocol.md`
-3. point deployment automation at this repo instead of the monorepo copy
-4. remove or vendor any remaining monorepo-only assumptions in preview/sample data
-
-## Deploy
-
-See `docs/deploy.md` for the Vercel preview and production flow.
+- remote stack details: `remote/README.md`
+- protocol summary: `docs/protocol.md`
+- debugging notes: `docs/debugging.md`
+- deploy flow: `docs/deploy.md`

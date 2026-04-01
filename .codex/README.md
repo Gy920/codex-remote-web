@@ -1,14 +1,15 @@
 # Codex Project Configuration For Codex Remote Web
 
-This directory contains the project-local operating model, rules, and repeatable skills for Codex sessions in this standalone remote web repository.
+This directory contains the project-local operating model, rules, and repeatable skills for Codex sessions in this standalone full remote-stack repository.
 
 ## Purpose
 
 Use `.codex/` to keep Codex behavior aligned with this repo's main areas:
 
 1. Static remote web UI work in `app.js`, `index.html`, and `styles.css`
-2. HTTP + SSE client-contract preservation against the existing relay/control-plane
-3. Local preview, public deploy, and real-chain smoke validation
+2. Relay/control-plane, desktop bridge, and desktop relay agent work in `remote/`
+3. HTTP + SSE client-contract preservation across browser, relay, and bridge boundaries
+4. Local preview, public deploy, and real-chain smoke validation
 
 ## Load order
 
@@ -28,22 +29,25 @@ When working in this repository, use this order:
 +-- rules/
 |   |-- operating-model.md
 |   |-- remote-web-client.md
+|   |-- bridge-and-relay.md
 |   +-- testing.md
 +-- skills/
     |-- remote-web-debug-task/
     |-- remote-web-ui-eval/
+    |-- bridge-handler-task/
     +-- deploy-preview-task/
 ```
 
 ## Standard workflow
 
 1. Inspect the current implementation before proposing structure changes.
-2. Read nearby files before editing hotspot files like `app.js` and `styles.css`.
-3. Keep HTTP + SSE protocol assumptions compatible with the existing relay/control-plane.
+2. Read nearby files before editing hotspot files like `app.js`, `remote/relay-control-plane.mjs`, and `remote/desktop-bridge.mjs`.
+3. Keep HTTP + SSE protocol assumptions compatible across the browser, relay, and bridge.
 4. Prefer the smallest complete change that preserves preview mode and real-chain behavior.
 5. Verify the most relevant path:
    - preview mode for UI-only work
    - real relay-backed connectivity for session/send/SSE work
+   - bridge/control-plane request flow for backend work
    - deploy flow for Vercel-facing changes
 6. Summarize what changed, what was verified, what was skipped, and remaining risk.
 
@@ -53,16 +57,17 @@ When working in this repository, use this order:
 | --- | --- | --- |
 | General repo work | `rules/operating-model.md` | `rules/testing.md` if code changes |
 | Remote web client logic | `rules/remote-web-client.md` | `skills/remote-web-debug-task/SKILL.md` |
+| Relay / control-plane / bridge / agent | `rules/bridge-and-relay.md` | `skills/bridge-handler-task/SKILL.md` |
 | Remote UI regression evals | `rules/testing.md` | `skills/remote-web-ui-eval/SKILL.md` |
 | Deploy / preview / Vercel flow | `rules/testing.md` | `skills/deploy-preview-task/SKILL.md` |
 
 ## Hard boundaries
 
-- Keep this repo independent from bridge or relay server internals.
-- Preserve the current HTTP + SSE browser-facing contract.
-- Do not add secrets, tokens, or device ids to git.
-- Avoid mixing layout changes, transcript-state changes, and deploy changes in one patch unless necessary.
-- Treat `app.js` as a hotspot and keep state-flow edits deliberate.
+- Preserve the current browser-facing HTTP + SSE contract.
+- Keep relay routing and bridge behavior compatible unless the task explicitly changes those contracts.
+- Do not add secrets, tokens, device ids, or webhook credentials to git.
+- Avoid mixing layout changes, transcript-state changes, relay routing changes, and deploy changes in one patch unless necessary.
+- Treat `app.js`, `remote/relay-control-plane.mjs`, and `remote/desktop-bridge.mjs` as hotspot files.
 
 ## Codex-specific notes
 
