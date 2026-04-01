@@ -46,6 +46,9 @@ CODEX_REMOTE_WEB_HOST=0.0.0.0 node serve.mjs
 
 ## Tooling
 
+- `npm run deploy:preview` creates a Vercel preview deployment
+- `npm run deploy:prod` deploys the current repo to Vercel production
+
 - `npm run check` validates the static web sources
 - `scripts/eval/run_remote_web_ui_eval.sh --prepare-only` prepares a deterministic UI eval workspace
 - `python3 scripts/eval/public_ui_baseline.py` captures preview + real public baseline artifacts
@@ -67,3 +70,7 @@ This first split keeps the web UI independent, but leaves these pieces in the or
 2. add protocol fixtures and a dedicated `docs/protocol.md`
 3. point deployment automation at this repo instead of the monorepo copy
 4. remove or vendor any remaining monorepo-only assumptions in preview/sample data
+
+## Deploy
+
+See `docs/deploy.md` for the Vercel preview and production flow.
