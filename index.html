@@ -1,0 +1,1138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Codex Remote</title>
+    <link rel="icon" href="./favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="./favicon.png" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <main class="window-shell">
+      <div class="app-layout">
+        <aside class="sidebar">
+          <div class="sidebar-top">
+            <div class="thread-rail-header">
+              <div class="thread-rail-heading">
+                <div class="thread-rail-heading-row">
+                  <div class="thread-rail-title-shell">
+                    <div class="thread-rail-title">Threads</div>
+                    <div id="thread-summary" class="thread-summary">Showing 0 threads</div>
+                  </div>
+                  <button
+                    id="thread-options-toggle"
+                    class="thread-icon-button"
+                    type="button"
+                    aria-haspopup="menu"
+                    aria-expanded="false"
+                    aria-label="Thread options"
+                    title="Thread options"
+                  >
+                    <span class="ui-icon-shell" data-ui-icon="more"></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="thread-header-actions">
+                <button id="start-thread-button" class="thread-rail-primary" type="button">
+                  <span class="ui-icon-shell" data-ui-icon="new-thread"></span>
+                  <span>New thread</span>
+                </button>
+                <button
+                  id="refresh-threads-button"
+                  class="thread-icon-button"
+                  type="button"
+                  aria-label="Refresh threads"
+                  title="Refresh threads"
+                >
+                  <span class="ui-icon-shell" data-ui-icon="refresh"></span>
+                </button>
+              </div>
+
+              <div
+                id="thread-options-popover"
+                class="thread-options-popover"
+                role="menu"
+                aria-label="Thread options"
+                hidden
+              >
+                <section class="thread-options-section" aria-labelledby="thread-options-organize">
+                  <div id="thread-options-organize" class="thread-options-heading">Organize</div>
+                  <button
+                    class="thread-options-item"
+                    type="button"
+                    role="menuitemradio"
+                    data-thread-group-mode="project"
+                    aria-checked="true"
+                  >
+                    <span>By project</span>
+                    <span class="thread-options-check" aria-hidden="true">✓</span>
+                  </button>
+                  <button
+                    class="thread-options-item"
+                    type="button"
+                    role="menuitemradio"
+                    data-thread-group-mode="chronological"
+                    aria-checked="false"
+                  >
+                    <span>Chronological list</span>
+                    <span class="thread-options-check" aria-hidden="true">✓</span>
+                  </button>
+                </section>
+
+                <section class="thread-options-section" aria-labelledby="thread-options-sort">
+                  <div id="thread-options-sort" class="thread-options-heading">Sort by</div>
+                  <button
+                    class="thread-options-item"
+                    type="button"
+                    role="menuitemradio"
+                    data-thread-sort-mode="updated"
+                    aria-checked="true"
+                  >
+                    <span>Updated</span>
+                    <span class="thread-options-check" aria-hidden="true">✓</span>
+                  </button>
+                  <button
+                    class="thread-options-item"
+                    type="button"
+                    role="menuitemradio"
+                    data-thread-sort-mode="created"
+                    aria-checked="false"
+                  >
+                    <span>Created</span>
+                    <span class="thread-options-check" aria-hidden="true">✓</span>
+                  </button>
+                </section>
+
+                <section class="thread-options-section" aria-labelledby="thread-options-show">
+                  <div id="thread-options-show" class="thread-options-heading">Show</div>
+                  <button
+                    class="thread-options-item"
+                    type="button"
+                    role="menuitemradio"
+                    data-thread-filter-mode="relevant"
+                    aria-checked="true"
+                  >
+                    <span>Relevant</span>
+                    <span class="thread-options-check" aria-hidden="true">✓</span>
+                  </button>
+                  <button
+                    class="thread-options-item"
+                    type="button"
+                    role="menuitemradio"
+                    data-thread-filter-mode="all"
+                    aria-checked="false"
+                  >
+                    <span>All threads</span>
+                    <span class="thread-options-check" aria-hidden="true">✓</span>
+                  </button>
+                </section>
+              </div>
+            </div>
+
+            <div id="threads-list" class="threads-list empty-state">Connect a device to load threads.</div>
+
+            <button id="sidebar-settings-button" class="sidebar-settings-button" type="button">
+              <span class="ui-icon-shell" data-ui-icon="settings"></span>
+              <span>Settings</span>
+            </button>
+          </div>
+        </aside>
+
+        <button
+          id="mobile-sidebar-backdrop"
+          class="mobile-sidebar-backdrop"
+          type="button"
+          aria-label="Close sidebar"
+        ></button>
+
+          <div class="mobile-floating-controls" aria-label="Mobile controls">
+          <button id="mobile-fab-threads" class="mobile-floating-pill mobile-floating-button" type="button" aria-label="Open threads">
+            <span class="mobile-floating-hamburger" aria-hidden="true"></span>
+          </button>
+
+          <div class="mobile-floating-actions">
+            <div class="mobile-floating-menu-shell">
+              <button id="mobile-fab-menu" class="mobile-floating-pill mobile-floating-button" type="button" aria-label="Open thread actions" aria-expanded="false">
+                <span class="mobile-floating-dots" aria-hidden="true"></span>
+              </button>
+
+              <div id="mobile-settings-menu" class="mobile-settings-menu hidden">
+                <div class="mobile-settings-menu-section">
+                  <label class="mobile-settings-field">
+                    <span class="mobile-settings-label">Permissions</span>
+                    <select id="permission-select" class="mobile-settings-select">
+                      <option value="default">Default permissions</option>
+                      <option value="full">Full access</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div class="mobile-settings-menu-section compact">
+                  <button id="mobile-pin-thread-button" class="mobile-settings-action" type="button">
+                    <span class="ui-icon-shell" data-ui-icon="pin"></span>
+                    <span class="mobile-settings-action-label">Pin thread</span>
+                  </button>
+                  <button id="mobile-rename-thread-button" class="mobile-settings-action" type="button">
+                    <span class="ui-icon-shell" data-ui-icon="edit"></span>
+                    <span class="mobile-settings-action-label">Rename thread</span>
+                  </button>
+                  <button id="mobile-archive-thread-button" class="mobile-settings-action" type="button">
+                    <span class="ui-icon-shell" data-ui-icon="archive"></span>
+                    <span class="mobile-settings-action-label">Archive thread</span>
+                  </button>
+                </div>
+
+                <div class="mobile-settings-menu-section compact">
+                  <button id="mobile-branch-button" class="mobile-settings-action" type="button">
+                    <span class="ui-icon-shell" data-ui-icon="branch"></span>
+                    <span class="mobile-settings-action-label">Branch</span>
+                  </button>
+                  <button id="mobile-commit-button" class="mobile-settings-action" type="button">
+                    <span class="ui-icon-shell" data-ui-icon="commit"></span>
+                    <span class="mobile-settings-action-label">Commit</span>
+                  </button>
+                  <button id="mobile-open-diff-button" class="mobile-settings-action hidden" type="button">
+                    <span class="ui-icon-shell" data-ui-icon="diff"></span>
+                    <span class="mobile-settings-action-label">Thread diff</span>
+                  </button>
+                </div>
+
+                <div class="mobile-settings-menu-section compact">
+                  <button id="mobile-fork-worktree-button" class="mobile-settings-action" type="button">
+                    <span class="ui-icon-shell" data-ui-icon="worktree"></span>
+                    <span class="mobile-settings-action-label">Fork into new worktree</span>
+                  </button>
+                  <button id="mobile-handoff-button" class="mobile-settings-action" type="button">
+                    <span class="ui-icon-shell" data-ui-icon="handoff"></span>
+                    <span class="mobile-settings-action-label">Hand off</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section class="workspace-pane">
+          <header class="workspace-toolbar">
+            <div class="workspace-heading">
+              <div class="workspace-mobile-bar">
+                <button id="mobile-sidebar-button" class="mobile-toolbar-button" type="button">
+                  Threads
+                </button>
+                <button id="mobile-settings-button" class="mobile-toolbar-button" type="button">
+                  Settings
+                </button>
+              </div>
+
+              <div class="workspace-kicker-row">
+                <span class="workspace-kicker">Project</span>
+                <span class="workspace-project" id="workspace-output">No project selected</span>
+              </div>
+              <div class="thread-title-row">
+                <h1 id="thread-title-output">Select a thread</h1>
+                <span id="thread-live-indicator" class="thread-live-indicator" aria-hidden="true"></span>
+              </div>
+              <div class="workspace-subtitle">
+                <span class="workspace-path" id="workspace-path-output">Waiting for a thread</span>
+                <span class="workspace-separator"></span>
+                <code id="thread-status-output">not loaded</code>
+              </div>
+            </div>
+
+            <div class="toolbar-actions">
+              <div id="thread-change-summary-shell" class="thread-change-summary-shell hidden">
+                <button
+                  id="thread-change-summary-button"
+                  class="toolbar-chip toolbar-change-button"
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-expanded="false"
+                  aria-label="Toggle thread diff"
+                ></button>
+              </div>
+              <button id="toolbar-archive-button" class="toolbar-chip toolbar-action-button hidden" type="button">
+                <span class="ui-icon-shell" data-ui-icon="archive"></span>
+                <span>Archive</span>
+              </button>
+              <button id="toolbar-branch-button" class="toolbar-chip toolbar-action-button hidden" type="button">
+                <span class="ui-icon-shell" data-ui-icon="branch"></span>
+                <span>Branch</span>
+              </button>
+              <button id="toolbar-worktree-button" class="toolbar-chip toolbar-action-button hidden" type="button">
+                <span class="ui-icon-shell" data-ui-icon="worktree"></span>
+                <span>Worktree</span>
+              </button>
+              <button id="toolbar-commit-button" class="toolbar-chip toolbar-action-button hidden" type="button">
+                <span class="ui-icon-shell" data-ui-icon="commit"></span>
+                <span>Commit</span>
+              </button>
+              <div class="thread-actions-shell">
+                <button
+                  id="thread-actions-toggle"
+                  class="thread-icon-button hidden"
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-label="Thread actions"
+                  title="Thread actions"
+                >
+                  <span class="ui-icon-shell" data-ui-icon="more"></span>
+                </button>
+
+                <div
+                  id="thread-actions-popover"
+                  class="thread-actions-popover"
+                  role="menu"
+                  aria-label="Thread actions"
+                  hidden
+                >
+                  <section class="thread-options-section">
+                    <button
+                      id="thread-action-pin-button"
+                      class="thread-options-item"
+                      type="button"
+                      role="menuitemcheckbox"
+                      data-thread-action="toggle-pin"
+                      aria-checked="false"
+                    >
+                      <span class="thread-option-copy">
+                        <span class="ui-icon-shell thread-option-icon" data-ui-icon="pin"></span>
+                        <span id="thread-action-pin-label">Pin thread</span>
+                      </span>
+                    </button>
+                    <button class="thread-options-item" type="button" role="menuitem" data-thread-action="rename">
+                      <span class="thread-option-copy">
+                        <span class="ui-icon-shell thread-option-icon" data-ui-icon="edit"></span>
+                        <span>Rename thread</span>
+                      </span>
+                    </button>
+                    <button class="thread-options-item" type="button" role="menuitem" data-thread-action="archive">
+                      <span class="thread-option-copy">
+                        <span class="ui-icon-shell thread-option-icon" data-ui-icon="archive"></span>
+                        <span>Archive thread</span>
+                      </span>
+                    </button>
+                  </section>
+                  <section class="thread-options-section">
+                    <button class="thread-options-item" type="button" role="menuitem" data-thread-action="branch-switch">
+                      <span class="thread-option-copy">
+                        <span class="ui-icon-shell thread-option-icon" data-ui-icon="branch"></span>
+                        <span>Branch</span>
+                      </span>
+                    </button>
+                    <button class="thread-options-item" type="button" role="menuitem" data-thread-action="commit">
+                      <span class="thread-option-copy">
+                        <span class="ui-icon-shell thread-option-icon" data-ui-icon="commit"></span>
+                        <span>Commit</span>
+                      </span>
+                    </button>
+                    <button class="thread-options-item" type="button" role="menuitem" data-thread-action="thread-diff">
+                      <span class="thread-option-copy">
+                        <span class="ui-icon-shell thread-option-icon" data-ui-icon="diff"></span>
+                        <span id="thread-action-diff-label">Diff</span>
+                      </span>
+                      <span id="thread-action-diff-stats" class="thread-option-stats hidden" aria-hidden="true"></span>
+                    </button>
+                  </section>
+                  <section class="thread-options-section">
+                    <button class="thread-options-item" type="button" role="menuitem" data-thread-action="fork-worktree">
+                      <span class="thread-option-copy">
+                        <span class="ui-icon-shell thread-option-icon" data-ui-icon="worktree"></span>
+                        <span>Fork into new worktree</span>
+                      </span>
+                    </button>
+                    <button class="thread-options-item" type="button" role="menuitem" data-thread-action="fork-local">
+                      <span class="thread-option-copy">
+                        <span class="ui-icon-shell thread-option-icon" data-ui-icon="branch"></span>
+                        <span>Fork into local</span>
+                      </span>
+                    </button>
+                    <button class="thread-options-item" type="button" role="menuitem" data-thread-action="handoff">
+                      <span class="thread-option-copy">
+                        <span class="ui-icon-shell thread-option-icon" data-ui-icon="handoff"></span>
+                        <span>Hand off</span>
+                      </span>
+                    </button>
+                    <button class="thread-options-item" type="button" role="menuitem" data-thread-action="copy-cwd">
+                      <span class="thread-option-copy">
+                        <span class="ui-icon-shell thread-option-icon" data-ui-icon="folder"></span>
+                        <span>Copy working directory</span>
+                      </span>
+                    </button>
+                    <button class="thread-options-item" type="button" role="menuitem" data-thread-action="copy-session-id">
+                      <span class="thread-option-copy">
+                        <span class="ui-icon-shell thread-option-icon" data-ui-icon="remote"></span>
+                        <span>Copy session ID</span>
+                      </span>
+                    </button>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <section class="workspace-stage">
+            <section class="transcript-stage">
+              <div id="transcript-scroll" class="transcript-scroll">
+                <div class="transcript-surface">
+                  <div id="transcript-list" class="transcript-list empty-state">
+                    Select a thread to load its history.
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <aside id="thread-diff-panel" class="thread-diff-panel hidden" aria-label="Thread diff"></aside>
+          </section>
+
+          <button
+            id="thread-diff-panel-backdrop"
+            class="thread-diff-panel-backdrop hidden"
+            type="button"
+            aria-label="Close thread diff"
+          ></button>
+
+          <footer class="composer-region">
+            <div id="status-strip" class="status-strip hidden" role="status" aria-live="polite">
+              <div id="status-strip-message" class="status-strip-message"></div>
+              <button
+                id="status-strip-close-button"
+                class="status-strip-close-button"
+                type="button"
+                aria-label="Dismiss status"
+                title="Dismiss"
+              >
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+            <div class="composer-shell">
+              <div id="thread-action-bar" class="thread-action-bar hidden"></div>
+              <div id="composer-queued-list" class="composer-queued-list hidden"></div>
+              <div id="composer-mode-hint" class="composer-mode-hint hidden"></div>
+              <input
+                id="composer-attachment-input"
+                class="composer-attachment-input"
+                type="file"
+                multiple
+              />
+              <div id="composer-attachments" class="composer-attachments hidden"></div>
+              <div class="composer-inline-row">
+                <textarea
+                  id="prompt-input"
+                  class="prompt-input"
+                  rows="1"
+                  placeholder="Continue the thread..."
+                ></textarea>
+              </div>
+              <div class="composer-meta">
+                <div class="composer-meta-left">
+                  <div class="composer-context-shell">
+                    <button
+                      id="composer-attach-button"
+                      class="composer-icon-button"
+                      type="button"
+                      aria-label="Add files and more"
+                      aria-haspopup="dialog"
+                      aria-expanded="false"
+                    >
+                      <span class="ui-icon-shell composer-button-icon" data-ui-icon="composer-add"></span>
+                    </button>
+
+                    <div id="composer-context-menu" class="composer-context-menu hidden">
+                      <div class="composer-context-title">Add files and more</div>
+                      <button id="composer-attach-files-button" class="composer-context-action" type="button">
+                        <span class="ui-icon-shell composer-context-action-icon" data-ui-icon="composer-attach"></span>
+                        <span class="composer-context-label">Photos &amp; files</span>
+                      </button>
+                      <label class="composer-context-toggle" for="composer-plan-toggle">
+                        <span class="composer-context-toggle-main">
+                          <span class="ui-icon-shell composer-context-action-icon" data-ui-icon="composer-plan"></span>
+                          <span class="composer-context-label">Plan mode</span>
+                        </span>
+                        <span class="composer-context-switch-shell">
+                          <input id="composer-plan-toggle" type="checkbox" />
+                          <span class="composer-context-switch" aria-hidden="true"></span>
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <label class="composer-select-shell" for="model-select">
+                    <select id="model-select" class="composer-select" aria-label="Model">
+                      <option value="">Model</option>
+                    </select>
+                  </label>
+                  <label class="composer-select-shell" for="effort-select">
+                    <select id="effort-select" class="composer-select" aria-label="Reasoning">
+                      <option value="">Reasoning</option>
+                    </select>
+                  </label>
+                </div>
+
+                <button id="send-button" class="send-button icon-only" type="button" aria-label="Send">
+                  <span class="ui-icon-shell composer-send-icon" data-ui-icon="composer-send" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </footer>
+        </section>
+      </div>
+
+      <div id="settings-overlay" class="settings-overlay hidden">
+        <section class="settings-panel" aria-labelledby="settings-title">
+          <div class="settings-header">
+            <div>
+              <div class="summary-label">Codex Remote</div>
+              <h2 id="settings-title" class="settings-title">Settings</h2>
+            </div>
+            <button id="settings-close-button" class="panel-button" type="button">Close</button>
+          </div>
+
+          <div class="settings-content">
+            <div class="settings-mobile-topbar">
+              <button id="settings-mobile-back-button" class="settings-mobile-back-button panel-button" type="button" aria-label="Back">
+                <span class="ui-icon-shell" data-ui-icon="chevron-left"></span>
+              </button>
+              <div class="settings-mobile-title-wrap">
+                <div class="settings-mobile-eyebrow">Codex Remote</div>
+                <div id="settings-mobile-title" class="settings-mobile-title">Settings</div>
+              </div>
+              <div class="settings-mobile-spacer" aria-hidden="true"></div>
+            </div>
+
+            <div class="settings-shell">
+              <nav class="settings-nav" aria-label="Settings sections">
+                <button class="settings-nav-button" type="button" data-settings-section="general">
+                  <span class="settings-nav-icon ui-icon-shell" data-ui-icon="settings"></span>
+                  <span class="settings-nav-copy">
+                    <span class="settings-nav-title">General</span>
+                  </span>
+                </button>
+
+                <button class="settings-nav-button" type="button" data-settings-section="account">
+                  <span class="settings-nav-icon ui-icon-shell" data-ui-icon="account"></span>
+                  <span class="settings-nav-copy">
+                    <span class="settings-nav-title">Account</span>
+                  </span>
+                </button>
+
+                <button class="settings-nav-button" type="button" data-settings-section="appearance">
+                  <span class="settings-nav-icon ui-icon-shell" data-ui-icon="appearance"></span>
+                  <span class="settings-nav-copy">
+                    <span class="settings-nav-title">Appearance</span>
+                  </span>
+                </button>
+
+                <button class="settings-nav-button" type="button" data-settings-section="git">
+                  <span class="settings-nav-icon ui-icon-shell" data-ui-icon="commit"></span>
+                  <span class="settings-nav-copy">
+                    <span class="settings-nav-title">Git</span>
+                  </span>
+                </button>
+
+                <button class="settings-nav-button" type="button" data-settings-section="environment">
+                  <span class="settings-nav-icon ui-icon-shell" data-ui-icon="remote"></span>
+                  <span class="settings-nav-copy">
+                    <span class="settings-nav-title">Environment</span>
+                  </span>
+                </button>
+
+                <button class="settings-nav-button" type="button" data-settings-section="worktree">
+                  <span class="settings-nav-icon ui-icon-shell" data-ui-icon="worktree"></span>
+                  <span class="settings-nav-copy">
+                    <span class="settings-nav-title">Worktree</span>
+                  </span>
+                </button>
+
+                <button class="settings-nav-button" type="button" data-settings-section="connections">
+                  <span class="settings-nav-icon ui-icon-shell" data-ui-icon="remote"></span>
+                  <span class="settings-nav-copy">
+                    <span class="settings-nav-title">Connections</span>
+                  </span>
+                </button>
+
+                <button class="settings-nav-button" type="button" data-settings-section="archived-threads">
+                  <span class="settings-nav-icon ui-icon-shell" data-ui-icon="archive-box"></span>
+                  <span class="settings-nav-copy">
+                    <span class="settings-nav-title">Archived threads</span>
+                  </span>
+                </button>
+              </nav>
+
+              <div class="settings-panel-stack">
+                <section class="settings-section hidden settings-mobile-home" data-settings-panel="home">
+                  <div class="settings-mobile-group">
+                    <div class="settings-mobile-group-label">Account</div>
+                    <button class="settings-mobile-home-card" type="button" data-settings-home-target="account">
+                      <span class="settings-mobile-home-icon ui-icon-shell" data-ui-icon="account"></span>
+                      <span class="settings-mobile-home-copy">
+                        <span class="settings-mobile-home-title">Account</span>
+                        <span class="settings-mobile-home-subtitle">Identity, local profile, and recovery</span>
+                      </span>
+                      <span class="settings-mobile-home-chevron ui-icon-shell" data-ui-icon="chevron"></span>
+                    </button>
+                    <button class="settings-mobile-home-card" type="button" data-settings-home-target="connections">
+                      <span class="settings-mobile-home-icon ui-icon-shell" data-ui-icon="remote"></span>
+                      <span class="settings-mobile-home-copy">
+                        <span class="settings-mobile-home-title">Connections</span>
+                        <span class="settings-mobile-home-subtitle">Pairing, devices, and diagnostics</span>
+                      </span>
+                      <span class="settings-mobile-home-chevron ui-icon-shell" data-ui-icon="chevron"></span>
+                    </button>
+                    <button class="settings-mobile-home-card" type="button" data-settings-home-target="environment">
+                      <span class="settings-mobile-home-icon ui-icon-shell" data-ui-icon="remote"></span>
+                      <span class="settings-mobile-home-copy">
+                        <span class="settings-mobile-home-title">Environment</span>
+                        <span class="settings-mobile-home-subtitle">Project, session, and device metadata</span>
+                      </span>
+                      <span class="settings-mobile-home-chevron ui-icon-shell" data-ui-icon="chevron"></span>
+                    </button>
+                    <button class="settings-mobile-home-card" type="button" data-settings-home-target="archived-threads">
+                      <span class="settings-mobile-home-icon ui-icon-shell" data-ui-icon="archive-box"></span>
+                      <span class="settings-mobile-home-copy">
+                        <span class="settings-mobile-home-title">Archived threads</span>
+                        <span class="settings-mobile-home-subtitle">Restore saved conversations</span>
+                      </span>
+                      <span class="settings-mobile-home-chevron ui-icon-shell" data-ui-icon="chevron"></span>
+                    </button>
+                  </div>
+
+                  <div class="settings-mobile-group">
+                    <div class="settings-mobile-group-label">Workspace</div>
+                    <button class="settings-mobile-home-card" type="button" data-settings-home-target="appearance">
+                      <span class="settings-mobile-home-icon ui-icon-shell" data-ui-icon="appearance"></span>
+                      <span class="settings-mobile-home-copy">
+                        <span class="settings-mobile-home-title">Appearance</span>
+                        <span class="settings-mobile-home-subtitle">System theme by default</span>
+                      </span>
+                      <span class="settings-mobile-home-chevron ui-icon-shell" data-ui-icon="chevron"></span>
+                    </button>
+                    <button class="settings-mobile-home-card" type="button" data-settings-home-target="general">
+                      <span class="settings-mobile-home-icon ui-icon-shell" data-ui-icon="settings"></span>
+                      <span class="settings-mobile-home-copy">
+                        <span class="settings-mobile-home-title">General</span>
+                        <span class="settings-mobile-home-subtitle">Follow-up behavior and defaults</span>
+                      </span>
+                      <span class="settings-mobile-home-chevron ui-icon-shell" data-ui-icon="chevron"></span>
+                    </button>
+                    <button class="settings-mobile-home-card" type="button" data-settings-home-target="git">
+                      <span class="settings-mobile-home-icon ui-icon-shell" data-ui-icon="commit"></span>
+                      <span class="settings-mobile-home-copy">
+                        <span class="settings-mobile-home-title">Git</span>
+                        <span class="settings-mobile-home-subtitle">Branch, commit, and diff actions</span>
+                      </span>
+                      <span class="settings-mobile-home-chevron ui-icon-shell" data-ui-icon="chevron"></span>
+                    </button>
+                    <button class="settings-mobile-home-card" type="button" data-settings-home-target="worktree">
+                      <span class="settings-mobile-home-icon ui-icon-shell" data-ui-icon="worktree"></span>
+                      <span class="settings-mobile-home-copy">
+                        <span class="settings-mobile-home-title">Worktree</span>
+                        <span class="settings-mobile-home-subtitle">Fork and hand off the active thread</span>
+                      </span>
+                      <span class="settings-mobile-home-chevron ui-icon-shell" data-ui-icon="chevron"></span>
+                    </button>
+                  </div>
+                </section>
+
+                <section class="settings-section" data-settings-panel="general">
+                  <div class="settings-detail-header">
+                    <div class="settings-section-copy">
+                      <div class="settings-section-kicker">General</div>
+                      <h3>App behavior</h3>
+                      <p>Keep the remote workflow aligned with Codex app defaults for follow-ups and session behavior while a run is active.</p>
+                    </div>
+                  </div>
+
+                  <div class="settings-card-stack">
+                    <div class="settings-card">
+                      <label class="field">
+                        <span class="field-label">Follow-up behavior</span>
+                        <select id="follow-up-select" class="text-input">
+                          <option value="queue">Queue</option>
+                          <option value="steer">Steer</option>
+                        </select>
+                      </label>
+                      <div class="settings-note">
+                        Queue keeps the draft above the composer while the current turn runs. Steer sends the follow-up straight into the active turn.
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-section hidden" data-settings-panel="account">
+                  <div class="settings-detail-header">
+                    <div class="settings-section-copy">
+                      <div class="settings-section-kicker">Account</div>
+                      <h3>Identity and profile</h3>
+                      <p>Manage the local mobile identity, export or import a saved profile, and see which relay account is currently active.</p>
+                    </div>
+                  </div>
+
+                  <div class="settings-card-stack">
+                    <div class="settings-card settings-card-compact">
+                      <div class="settings-inline-header">
+                        <div>
+                          <div class="field-label">Current account</div>
+                          <div id="account-display-name" class="settings-inline-title">Not signed in</div>
+                        </div>
+                        <span id="account-status-badge" class="summary-status">idle</span>
+                      </div>
+                      <div class="settings-summary-list-card">
+                        <div class="settings-summary-row">
+                          <span class="settings-summary-label">Account ID</span>
+                          <code id="account-user-id" class="settings-summary-code">none</code>
+                        </div>
+                        <div class="settings-summary-row">
+                          <span class="settings-summary-label">Created</span>
+                          <span id="account-created-at" class="settings-summary-value">Not available</span>
+                        </div>
+                        <div class="settings-summary-row">
+                          <span class="settings-summary-label">Client</span>
+                          <span id="account-client-name" class="settings-summary-value">Web Remote</span>
+                        </div>
+                        <div class="settings-summary-row">
+                          <span class="settings-summary-label">Client updated</span>
+                          <span id="account-client-updated-at" class="settings-summary-value">Not available</span>
+                        </div>
+                        <div class="settings-summary-row">
+                          <span class="settings-summary-label">Paired devices</span>
+                          <span id="account-device-count" class="settings-summary-value">0</span>
+                        </div>
+                        <div class="settings-summary-row">
+                          <span class="settings-summary-label">Active sessions</span>
+                          <span id="account-session-count" class="settings-summary-value">0</span>
+                        </div>
+                        <div class="settings-summary-row">
+                          <span class="settings-summary-label">Token</span>
+                          <code id="account-token-preview" class="settings-summary-code">not signed in</code>
+                        </div>
+                        <div class="settings-summary-row">
+                          <span class="settings-summary-label">Control plane</span>
+                          <code id="account-control-url" class="settings-summary-code">not set</code>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="settings-card">
+                      <div class="settings-inline-header">
+                        <div>
+                          <div class="field-label">Profile tools</div>
+                          <div class="settings-inline-title">Create, backup, and restore this browser profile.</div>
+                        </div>
+                      </div>
+                      <div class="settings-action-grid">
+                        <button id="login-button" class="panel-button" type="button">Create identity</button>
+                        <button id="restore-button" class="panel-button" type="button">Refresh profile</button>
+                        <button id="account-export-button" class="panel-button" type="button">Export profile</button>
+                        <button id="account-import-button" class="panel-button" type="button">Import profile</button>
+                        <button id="account-clear-button" class="panel-button" type="button">Clear profile</button>
+                      </div>
+                      <input id="account-import-input" type="file" accept="application/json" class="hidden" />
+                      <div class="settings-note">
+                        Exported profiles stay local to this browser and include the relay URL, client labels, saved mobile token, and selected device.
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-section hidden" data-settings-panel="appearance">
+                  <div class="settings-detail-header">
+                    <div class="settings-section-copy">
+                      <div class="settings-section-kicker">Appearance</div>
+                      <h3>Theme and typography</h3>
+                      <p>Match the Codex app feel while keeping the current remote defaults for palette, UI font, and code font.</p>
+                    </div>
+                  </div>
+
+                  <div class="settings-card-stack">
+                    <div class="settings-card appearance-card">
+                      <div class="settings-inline-header appearance-header">
+                        <div>
+                          <div class="field-label">Theme</div>
+                          <div class="settings-inline-title">Use light, dark, or follow the system appearance.</div>
+                        </div>
+                        <div class="appearance-theme-toggle" role="group" aria-label="Theme">
+                          <button class="appearance-theme-button" type="button" data-theme-option="light">
+                            <span class="ui-icon-shell appearance-theme-icon" data-ui-icon="theme-light"></span>
+                            <span>Light</span>
+                          </button>
+                          <button class="appearance-theme-button" type="button" data-theme-option="dark">
+                            <span class="ui-icon-shell appearance-theme-icon" data-ui-icon="theme-dark"></span>
+                            <span>Dark</span>
+                          </button>
+                          <button class="appearance-theme-button" type="button" data-theme-option="system">
+                            <span class="ui-icon-shell appearance-theme-icon" data-ui-icon="theme-system"></span>
+                            <span>System</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <label class="field hidden">
+                        <span class="field-label">Theme</span>
+                        <select id="theme-select" class="text-input">
+                          <option value="light">Light</option>
+                          <option value="dark">Dark</option>
+                          <option value="system">System</option>
+                        </select>
+                      </label>
+
+                      <div class="appearance-preview-shell">
+                        <div class="appearance-preview-code" aria-hidden="true">
+                          <div class="appearance-preview-code-header">
+                            <span>const themePreview = {</span>
+                            <span id="appearance-preview-mode" class="appearance-preview-badge">light</span>
+                          </div>
+                          <div class="appearance-preview-code-grid">
+                            <div class="appearance-preview-code-pane appearance-preview-code-pane-before">
+                              <div class="appearance-preview-code-line"><span class="appearance-preview-line-no">1</span><span>surface: "<span id="appearance-preview-surface">paper</span>",</span></div>
+                              <div class="appearance-preview-code-line"><span class="appearance-preview-line-no">2</span><span>accent: "<span id="appearance-preview-accent">#3B82F6</span>",</span></div>
+                              <div class="appearance-preview-code-line"><span class="appearance-preview-line-no">3</span><span>contrast: <span id="appearance-preview-contrast">42</span>,</span></div>
+                            </div>
+                            <div class="appearance-preview-code-pane appearance-preview-code-pane-after">
+                              <div class="appearance-preview-code-line"><span class="appearance-preview-line-no">1</span><span>background: "<span id="appearance-preview-background">#FFFFFF</span>",</span></div>
+                              <div class="appearance-preview-code-line"><span class="appearance-preview-line-no">2</span><span>foreground: "<span id="appearance-preview-foreground">#171717</span>",</span></div>
+                              <div class="appearance-preview-code-line"><span class="appearance-preview-line-no">3</span><span>preset: "<span id="appearance-preview-preset">Codex Remote</span>"</span></div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="appearance-token-card">
+                          <div class="appearance-token-header">
+                            <div class="appearance-token-title">Codex</div>
+                            <div class="appearance-token-subtitle">Current remote defaults</div>
+                          </div>
+
+                          <div class="appearance-token-list">
+                            <div class="appearance-token-row">
+                              <div class="appearance-token-label">Accent</div>
+                              <div class="appearance-token-value">
+                                <span id="appearance-accent-swatch" class="appearance-token-swatch"></span>
+                                <span id="appearance-accent-value">#3B82F6</span>
+                              </div>
+                            </div>
+                            <div class="appearance-token-row">
+                              <div class="appearance-token-label">Background</div>
+                              <div class="appearance-token-value">
+                                <span id="appearance-background-swatch" class="appearance-token-swatch"></span>
+                                <span id="appearance-background-value">#FFFFFF</span>
+                              </div>
+                            </div>
+                            <div class="appearance-token-row">
+                              <div class="appearance-token-label">Foreground</div>
+                              <div class="appearance-token-value">
+                                <span id="appearance-foreground-swatch" class="appearance-token-swatch"></span>
+                                <span id="appearance-foreground-value">#171717</span>
+                              </div>
+                            </div>
+                            <div class="appearance-token-row">
+                              <div class="appearance-token-label">UI font</div>
+                              <div id="appearance-font-ui" class="appearance-token-pill">SF Pro Text, Segoe UI, Helvetica Neue, sans-serif</div>
+                            </div>
+                            <div class="appearance-token-row">
+                              <div class="appearance-token-label">Code font</div>
+                              <div id="appearance-font-code" class="appearance-token-pill">SFMono-Regular, Cascadia Code, Consolas, monospace</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-section hidden" data-settings-panel="git">
+                  <div class="settings-detail-header">
+                    <div class="settings-section-copy">
+                      <div class="settings-section-kicker">Git</div>
+                      <h3>Repository actions</h3>
+                      <p>Open the same branch, commit, worktree, and diff tools from one place without leaving settings.</p>
+                    </div>
+                  </div>
+
+                  <div class="settings-card-stack">
+                    <div class="settings-card settings-card-compact">
+                      <div class="settings-inline-header">
+                        <div>
+                          <div class="field-label">Repository</div>
+                          <div id="settings-git-repo-title" class="settings-inline-title">No active repository</div>
+                        </div>
+                        <span id="settings-git-status-badge" class="summary-status">idle</span>
+                      </div>
+                      <div class="settings-note">
+                        <span id="settings-git-summary-text">Select a git-backed thread to open branch, diff, and commit tools.</span>
+                      </div>
+                    </div>
+
+                    <div class="settings-quick-grid">
+                      <button id="settings-git-branch-button" class="settings-quick-card" type="button">
+                        <span class="settings-quick-icon ui-icon-shell" data-ui-icon="branch"></span>
+                        <span class="settings-quick-copy">
+                          <span class="settings-quick-title">Branch</span>
+                          <span id="settings-git-branch-copy" class="settings-quick-meta">Unavailable</span>
+                        </span>
+                      </button>
+                      <button id="settings-git-worktree-button" class="settings-quick-card" type="button">
+                        <span class="settings-quick-icon ui-icon-shell" data-ui-icon="worktree"></span>
+                        <span class="settings-quick-copy">
+                          <span class="settings-quick-title">Worktree</span>
+                          <span id="settings-git-worktree-copy" class="settings-quick-meta">Unavailable</span>
+                        </span>
+                      </button>
+                      <button id="settings-git-commit-button" class="settings-quick-card" type="button">
+                        <span class="settings-quick-icon ui-icon-shell" data-ui-icon="commit"></span>
+                        <span class="settings-quick-copy">
+                          <span class="settings-quick-title">Commit</span>
+                          <span id="settings-git-commit-copy" class="settings-quick-meta">Unavailable</span>
+                        </span>
+                      </button>
+                      <button id="settings-git-diff-button" class="settings-quick-card" type="button">
+                        <span class="settings-quick-icon ui-icon-shell" data-ui-icon="diff"></span>
+                        <span class="settings-quick-copy">
+                          <span class="settings-quick-title">Diff</span>
+                          <span id="settings-git-diff-copy" class="settings-quick-meta">Open thread diff</span>
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-section hidden" data-settings-panel="environment">
+                  <div class="settings-detail-header">
+                    <div class="settings-section-copy">
+                      <div class="settings-section-kicker">Environment</div>
+                      <h3>Runtime context</h3>
+                      <p>See the current project, remote session, active device, and the workspace path the selected thread is running in.</p>
+                    </div>
+                  </div>
+
+                  <div class="settings-card-stack">
+                    <div class="settings-summary-list-card">
+                      <div class="settings-summary-row">
+                        <span class="settings-summary-label">Project</span>
+                        <span id="settings-environment-project" class="settings-summary-value">No project selected</span>
+                      </div>
+                      <div class="settings-summary-row">
+                        <span class="settings-summary-label">Workspace path</span>
+                        <code id="settings-environment-workspace" class="settings-summary-code">Waiting for a thread</code>
+                      </div>
+                      <div class="settings-summary-row">
+                        <span class="settings-summary-label">Selected device</span>
+                        <code id="settings-environment-device" class="settings-summary-code">none</code>
+                      </div>
+                      <div class="settings-summary-row">
+                        <span class="settings-summary-label">Remote session</span>
+                        <code id="settings-environment-session" class="settings-summary-code">none</code>
+                      </div>
+                      <div class="settings-summary-row">
+                        <span class="settings-summary-label">Thread</span>
+                        <code id="settings-environment-thread" class="settings-summary-code">none</code>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-section hidden" data-settings-panel="worktree">
+                  <div class="settings-detail-header">
+                    <div class="settings-section-copy">
+                      <div class="settings-section-kicker">Worktree</div>
+                      <h3>Thread handoff</h3>
+                      <p>Move the selected thread between the local checkout and dedicated worktrees, or fork it into a new branch workspace.</p>
+                    </div>
+                  </div>
+
+                  <div class="settings-card-stack">
+                    <div class="settings-card settings-card-compact">
+                      <div class="settings-inline-header">
+                        <div>
+                          <div class="field-label">Current worktree</div>
+                          <div id="settings-worktree-title" class="settings-inline-title">No active worktree</div>
+                        </div>
+                        <span id="settings-worktree-badge" class="summary-status">idle</span>
+                      </div>
+                      <div class="settings-note">
+                        <span id="settings-worktree-summary-text">Select a git-backed thread to manage its worktree.</span>
+                      </div>
+                    </div>
+
+                    <div class="settings-quick-grid settings-quick-grid-worktree">
+                      <button id="settings-worktree-fork-button" class="settings-quick-card" type="button">
+                        <span class="settings-quick-icon ui-icon-shell" data-ui-icon="worktree"></span>
+                        <span class="settings-quick-copy">
+                          <span class="settings-quick-title">Fork into new worktree</span>
+                          <span id="settings-worktree-fork-copy" class="settings-quick-meta">Create a parallel checkout</span>
+                        </span>
+                      </button>
+                      <button id="settings-worktree-handoff-button" class="settings-quick-card" type="button">
+                        <span class="settings-quick-icon ui-icon-shell" data-ui-icon="handoff"></span>
+                        <span class="settings-quick-copy">
+                          <span class="settings-quick-title">Hand off</span>
+                          <span id="settings-worktree-handoff-copy" class="settings-quick-meta">Move to the local checkout</span>
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-section hidden" data-settings-panel="connections">
+                  <div class="settings-detail-header">
+                    <div class="settings-section-copy">
+                      <div class="settings-section-kicker">Connections</div>
+                      <h3>Devices and session health</h3>
+                      <p>Pair desktops, open or repair the live relay session, and inspect the active session without leaving Settings.</p>
+                    </div>
+                  </div>
+
+                  <div class="settings-card-stack">
+                    <div class="settings-card">
+                      <div class="connection-grid">
+                        <label class="field">
+                          <span class="field-label">Control-plane URL</span>
+                          <input id="control-url" class="text-input" value="http://127.0.0.1:9250" />
+                        </label>
+                        <label class="field">
+                          <span class="field-label">Client name</span>
+                          <input id="client-name" class="text-input" value="mobile-web" />
+                        </label>
+                        <label class="field">
+                          <span class="field-label">Display name</span>
+                          <input id="display-name" class="text-input" value="Web Remote" />
+                        </label>
+                      </div>
+
+                      <div class="connection-actions">
+                        <button id="refresh-devices-button" class="panel-button" type="button">
+                          Refresh devices
+                        </button>
+                        <button id="session-repair-button" class="panel-button" type="button">Repair connection</button>
+                        <button id="session-disconnect-button" class="panel-button" type="button">Disconnect session</button>
+                      </div>
+                    </div>
+
+                    <div class="settings-card settings-card-compact">
+                      <div class="settings-inline-header">
+                        <div>
+                          <div class="field-label">Pair desktop</div>
+                          <div class="settings-inline-title">Attach this browser profile to a desktop relay.</div>
+                        </div>
+                        <span id="session-status" class="summary-status">idle</span>
+                      </div>
+
+                      <div class="pair-panel">
+                        <label class="field">
+                          <span class="field-label">Pairing code</span>
+                          <input
+                            id="pairing-code"
+                            class="text-input"
+                            placeholder="Enter 6-character code"
+                          />
+                        </label>
+                        <div class="connection-actions compact">
+                          <button id="pair-button" class="panel-button" type="button">Pair desktop</button>
+                          <button id="connect-button" class="panel-button accent" type="button">
+                            Connect device
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="settings-summary-list-card">
+                      <div class="settings-summary-row">
+                        <span class="settings-summary-label">Selected device</span>
+                        <span id="selected-device-output" class="settings-summary-value">none</span>
+                      </div>
+                      <div class="settings-summary-row">
+                        <span class="settings-summary-label">Remote session</span>
+                        <code id="remote-session-output" class="settings-summary-code">none</code>
+                      </div>
+                      <div class="settings-summary-row">
+                        <span class="settings-summary-label">Session created</span>
+                        <span id="connection-session-created" class="settings-summary-value">Not available</span>
+                      </div>
+                      <div class="settings-summary-row">
+                        <span class="settings-summary-label">Last activity</span>
+                        <span id="connection-session-last-activity" class="settings-summary-value">Not available</span>
+                      </div>
+                      <div class="settings-summary-row">
+                        <span class="settings-summary-label">Active sessions</span>
+                        <span id="connection-session-count" class="settings-summary-value">0</span>
+                      </div>
+                      <div class="settings-summary-row">
+                        <span class="settings-summary-label">Current thread</span>
+                        <code id="thread-output" class="settings-summary-code">none</code>
+                      </div>
+                    </div>
+
+                    <div class="settings-card settings-card-compact">
+                      <div class="settings-inline-header">
+                        <div>
+                          <div class="field-label">Diagnostics</div>
+                          <div class="settings-inline-title">Connection path</div>
+                        </div>
+                      </div>
+                      <pre id="connection-diagnostic-summary" class="connection-diagnostic-summary">Control plane: not set</pre>
+                      <pre id="event-log" class="event-log">No connection events yet.</pre>
+                    </div>
+
+                    <div class="settings-card">
+                      <div class="settings-inline-header">
+                        <div>
+                          <div class="field-label">Devices</div>
+                          <div class="settings-inline-title">Available desktops</div>
+                        </div>
+                      </div>
+                      <div id="devices-list" class="devices-list empty-state">No paired devices yet.</div>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="settings-section hidden" data-settings-panel="archived-threads">
+                  <div class="settings-detail-header">
+                    <div class="settings-section-copy">
+                      <div class="settings-section-kicker">Archived threads</div>
+                      <h3>Restore conversations</h3>
+                      <p>Bring archived conversations back into the main thread rail when you need to continue them.</p>
+                    </div>
+                  </div>
+
+                  <div class="settings-card-stack">
+                    <div class="settings-card">
+                      <div id="archived-thread-list" class="archived-thread-list empty-state">
+                        No archived threads yet.
+                      </div>
+                    </div>
+
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="git-modal-overlay" class="settings-overlay hidden">
+        <section class="git-modal-panel" aria-labelledby="git-modal-title">
+          <div class="settings-header">
+            <div>
+              <div id="git-modal-kicker" class="summary-label">Git</div>
+              <h2 id="git-modal-title" class="settings-title">Git actions</h2>
+              <p id="git-modal-subtitle" class="git-modal-subtitle"></p>
+            </div>
+            <button id="git-modal-close-button" class="panel-button" type="button">Close</button>
+          </div>
+
+          <div class="settings-content">
+            <div id="git-modal-error" class="git-modal-error hidden"></div>
+            <div id="git-modal-body" class="git-modal-body"></div>
+          </div>
+
+          <div class="git-modal-footer">
+            <button id="git-modal-secondary-button" class="panel-button" type="button">Cancel</button>
+            <button id="git-modal-primary-button" class="panel-button accent" type="button">Apply</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
