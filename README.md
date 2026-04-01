@@ -6,7 +6,11 @@ AI-friendly docs for coding agents:
 - if you only give Codex, Claude Code, or another coding agent one file, give it `llm-api-docs.txt`
 - that file is a plain-text repo guide covering architecture, protocol boundaries, key files, env vars, and safe extension points
 
-![Mobile preview](docs/mobile-preview.png)
+<p align="center">
+  <img src="docs/mobile-preview-thread.jpg" alt="Mobile thread list preview" width="31%" />
+  <img src="docs/mobile-preview-user.jpg" alt="Mobile conversation preview" width="31%" />
+  <img src="docs/mobile-preview-permission.jpg" alt="Mobile thread actions preview" width="31%" />
+</p>
 
 Standalone browser client for the Codex remote relay API.
 
