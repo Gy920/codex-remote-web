@@ -1,0 +1,11 @@
+{
+  "workspace": "codex-ui-eval-template",
+  "threads": [
+    "fresh-thread-only",
+    "do-not-reuse-old-transcripts"
+  ],
+  "viewports": {
+    "desktop": [1280, 900],
+    "mobile": [390, 844]
+  }
+}

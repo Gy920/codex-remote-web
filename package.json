@@ -4,6 +4,9 @@
   "scripts": {
     "dev": "node serve.mjs",
     "start": "node serve.mjs",
-    "check": "node --check app.js && node --check codex-host.js && node --check serve.mjs"
+    "check": "node --check app.js && node --check codex-host.js && node --check serve.mjs",
+    "eval:prepare": "bash scripts/eval/run_remote_web_ui_eval.sh --prepare-only",
+    "baseline:public": "python3 scripts/eval/public_ui_baseline.py",
+    "baseline:compare": "python3 scripts/eval/compare_public_ui_baseline.py --latest"
   }
 }

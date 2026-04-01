@@ -44,6 +44,14 @@ CODEX_REMOTE_WEB_HOST=0.0.0.0 node serve.mjs
 - `CODEX_REMOTE_PUBLIC_MOBILE_TOKEN`: optional smoke token; never commit a real value
 - `CODEX_REMOTE_PUBLIC_DEVICE_ID`: optional smoke device id; never commit a real value
 
+## Tooling
+
+- `npm run check` validates the static web sources
+- `scripts/eval/run_remote_web_ui_eval.sh --prepare-only` prepares a deterministic UI eval workspace
+- `python3 scripts/eval/public_ui_baseline.py` captures preview + real public baseline artifacts
+- `python3 scripts/eval/compare_public_ui_baseline.py --latest` compares the latest two baseline runs
+- `python3 scripts/smoke/public_git_smoke.py --mode basic` runs the public git/worktree smoke when the required env vars are set
+
 ## Current scope
 
 This first split keeps the web UI independent, but leaves these pieces in the original monorepo for now:
